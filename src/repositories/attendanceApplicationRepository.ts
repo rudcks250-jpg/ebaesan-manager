@@ -34,6 +34,16 @@ function mapWeek(row: any, weekStartDate: string): AttendanceApplicationWeek {
 }
 
 export const attendanceApplicationRepository = {
+  async findByEmployee(employeeId: string): Promise<AttendanceApplication[]> {
+    const { data, error } = await supabase
+      .from('attendance_applications')
+      .select('*')
+      .eq('employee_id', employeeId)
+      .order('week_start_date', { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map(mapApplication);
+  },
+
   async findWeek(weekStartDate: string): Promise<AttendanceApplication[]> {
     const { data, error } = await supabase
       .from('attendance_applications')

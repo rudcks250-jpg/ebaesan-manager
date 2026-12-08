@@ -2,6 +2,7 @@ import { attendanceApplicationRepository } from '@/repositories/attendanceApplic
 
 export const attendanceApplicationService = {
   listWeek: attendanceApplicationRepository.findWeek,
+  listMine: attendanceApplicationRepository.findByEmployee,
   getMine: attendanceApplicationRepository.findMine,
   getWeekSettings: attendanceApplicationRepository.getWeekSettings,
   saveWeekSettings: attendanceApplicationRepository.saveWeekSettings,
