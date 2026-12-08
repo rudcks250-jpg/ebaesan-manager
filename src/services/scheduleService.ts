@@ -37,10 +37,12 @@ export const scheduleService = {
     const existingKeys = new Set(
       existingShifts.map((shift) => `${shift.employeeId}:${shift.date}`)
     );
-    const employeeByName = new Map(employees.map((employee) => [employee.name, employee]));
+    const employeeByName = new Map(
+      employees.map((employee) => [employee.name.trim().replace(/\s+/g, ' '), employee])
+    );
 
     for (const fixedSchedule of FIXED_WEEKLY_SCHEDULES) {
-      const employee = employeeByName.get(fixedSchedule.employeeName);
+      const employee = employeeByName.get(fixedSchedule.employeeName.trim().replace(/\s+/g, ' '));
       if (!employee) continue;
 
       for (const fixedShift of fixedSchedule.shifts) {
