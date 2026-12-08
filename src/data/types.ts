@@ -29,6 +29,7 @@ export interface Employee {
   resignMemo?: string;
   isFirstLogin: boolean; // true면 로그인 후 비밀번호 변경 강제
   monthlyLeaveEligible?: boolean;
+  fixedWorkdays?: number[]; // 1(월) ~ 7(일), 출근 신청 기본 선택에만 사용
   lastLoginAt?: string; // 마지막 로그인 시각 (ISO)
   createdAt: string;
   updatedAt: string;
@@ -95,6 +96,29 @@ export interface LeaveRequest {
   createdAt: string;
   processedAt?: string;
   processedBy?: string; // 관리자 employeeId
+}
+
+// ---------------------------------------------------------
+// 주차별 출근 신청
+// ---------------------------------------------------------
+export interface AttendanceApplication {
+  id: string;
+  employeeId: string;
+  weekStartDate: string;
+  selectedWeekdays: number[];
+  note?: string;
+  submittedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AttendanceApplicationWeek {
+  weekStartDate: string;
+  requiredCounts: Record<number, number>;
+  isClosed: boolean;
+  closedAt?: string;
+  closedBy?: string;
+  updatedAt: string;
 }
 
 // ---------------------------------------------------------

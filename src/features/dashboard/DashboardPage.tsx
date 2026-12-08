@@ -337,7 +337,7 @@ function StaffDashboard({ employeeId }: { employeeId: string }) {
           onClick={() => navigate('/leave')}
           className="bg-surface border border-border rounded-card p-4 text-left press-scale shadow-premium"
         >
-          <p className="text-sm font-bold text-ink">휴무신청</p>
+          <p className="text-sm font-bold text-ink">출근신청</p>
           <p className="text-xs text-ink-faint mt-0.5">바로가기 →</p>
         </button>
         <button

@@ -9,17 +9,18 @@ import { BulkApplyModal } from '@/features/schedule/BulkApplyModal';
 import { ScheduleExport } from '@/features/schedule/ScheduleExport';
 import { exportSchedulePng } from '@/features/schedule/scheduleImageExport';
 import { useAuth } from '@/contexts/AuthContext';
-import { employeeService } from '@/services/employeeService';
 import { scheduleService } from '@/services/scheduleService';
 import { notificationService } from '@/services/notificationService';
+import { attendanceApplicationService } from '@/services/attendanceApplicationService';
 import {
   getMondayOfWeekStr,
   getWeekDates,
+  getWeekdayLabel,
   addWeeks,
   parseDate,
   formatDate,
 } from '@/utils/date';
-import type { Employee, ScheduleWeek, ShiftEntry } from '@/data/types';
+import type { AttendanceApplication, Employee, ScheduleWeek, ShiftEntry } from '@/data/types';
 import { BellRing, ChevronLeft, ChevronRight, ClipboardCopy, LoaderCircle, Trash2, Zap } from 'lucide-react';
 
 const SCHEDULE_EMPLOYEE_ORDER_KEY = 'ebaesan:schedule-employee-order:v1';
@@ -62,7 +63,6 @@ export function SchedulePage() {
   const [exporting, setExporting] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [selectedCell, setSelectedCell] = useState<string>();
-  const [fixedScheduleSuppressedWeek, setFixedScheduleSuppressedWeek] = useState<string>();
   const exportRef = useRef<HTMLDivElement>(null);
 
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -76,6 +76,7 @@ export function SchedulePage() {
     }
   });
   const [week, setWeek] = useState<ScheduleWeek>({ id: '', weekStartDate: '', shifts: [] });
+  const [attendanceApplications, setAttendanceApplications] = useState<AttendanceApplication[]>([]);
   const weekDates = useMemo(() => getWeekDates(weekStart), [weekStart]);
   const sortedEmployees = useMemo(
     () => {
@@ -118,27 +119,12 @@ export function SchedulePage() {
   useEffect(() => {
     let cancelled = false;
     const loadWeek = async () => {
-      if (isAdmin && session && fixedScheduleSuppressedWeek !== weekStart) {
-        const activeEmployees = await employeeService.listActive();
-        const currentWeekStart = getMondayOfWeekStr(formatDate(new Date()));
-        const fixedScheduleWeeks = new Set([
-          weekStart,
-          currentWeekStart,
-          getMondayOfWeekStr(formatDate(addWeeks(parseDate(currentWeekStart), 1))),
-          getMondayOfWeekStr(formatDate(addWeeks(parseDate(currentWeekStart), 2))),
-        ]);
-        for (const targetWeekStart of fixedScheduleWeeks) {
-          await scheduleService.ensureFixedWeeklySchedules(
-            targetWeekStart,
-            activeEmployees,
-            session.employeeId
-          );
-        }
-      }
       const board = await scheduleService.getWeekBoard(weekStart);
+      const applicationRows = isAdmin ? await attendanceApplicationService.listWeek(weekStart) : [];
       if (!cancelled) {
         setEmployees(board.employees);
         setWeek(board.week);
+        setAttendanceApplications(applicationRows);
       }
     };
     void loadWeek().catch(() => {
@@ -148,7 +134,6 @@ export function SchedulePage() {
       cancelled = true;
     };
   }, [
-    fixedScheduleSuppressedWeek,
     isAdmin,
     refreshKey,
     session,
@@ -157,7 +142,6 @@ export function SchedulePage() {
   ]);
 
   const goWeek = (delta: number) => {
-    setFixedScheduleSuppressedWeek(undefined);
     setWeekStart(formatDate(addWeeks(parseDate(weekStart), delta)));
   };
 
@@ -187,7 +171,6 @@ export function SchedulePage() {
     setProcessing('delete');
     try {
       await scheduleService.clearWeek(weekStart);
-      setFixedScheduleSuppressedWeek(weekStart);
       setDeleteOpen(false);
       setRefreshKey((key) => key + 1);
       showToast('✅ 이번 주 스케줄이 삭제되었습니다.');
@@ -332,6 +315,22 @@ export function SchedulePage() {
         </div>
       </section>
 
+      {isAdmin && (
+        <section className="mb-5 rounded-card border border-border bg-white p-4 shadow-premium">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div><h2 className="font-bold text-ink">출근 신청 참고</h2><p className="text-xs text-ink-soft">신청은 스케줄을 자동 확정하지 않습니다.</p></div>
+            <span className="rounded-full bg-brand-beige-light px-3 py-1.5 text-xs font-bold">{attendanceApplications.length}명 제출</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            {weekDates.map((date, index) => {
+              const applicants = attendanceApplications.filter((application) => application.selectedWeekdays.includes(index + 1));
+              const names = applicants.map((application) => employees.find((employee) => employee.id === application.employeeId)?.name).filter(Boolean);
+              return <div key={date} className="rounded-2xl bg-brand-beige-light p-3"><p className="text-xs font-extrabold text-brand-red">{getWeekdayLabel(date)} · {applicants.length}명</p><p className="mt-1 text-[11px] leading-5 text-ink-soft">{names.length ? names.join(', ') : '신청자 없음'}</p></div>;
+            })}
+          </div>
+        </section>
+      )}
+
       <ScheduleGrid
         employees={sortedEmployees}
         weekDates={weekDates}
@@ -370,6 +369,8 @@ export function SchedulePage() {
           employee={editTarget.employee}
           date={editTarget.date}
           existingShift={editTarget.shift}
+          attendanceSubmitted={attendanceApplications.some((application) => application.employeeId === editTarget.employee.id)}
+          attendanceApplied={attendanceApplications.some((application) => application.employeeId === editTarget.employee.id && application.selectedWeekdays.includes(weekDates.indexOf(editTarget.date) + 1))}
           adminId={session!.employeeId}
         />
       )}
@@ -382,6 +383,7 @@ export function SchedulePage() {
           employees={sortedEmployees}
           weekDates={weekDates}
           adminId={session!.employeeId}
+          attendanceApplications={attendanceApplications}
         />
       )}
 

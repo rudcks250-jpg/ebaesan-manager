@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { employeeService } from '@/services/employeeService';
 import { useToast } from '@/components/common/Toast';
 import type { Employee, EmployeeStatus, UserRole, WageType } from '@/data/types';
+import { WeekdaySelector } from '@/features/attendance/WeekdaySelector';
 
 interface EmployeeFormModalProps {
   open: boolean;
@@ -30,6 +31,7 @@ export function EmployeeFormModal({ open, onClose, onSaved, employee }: Employee
     employee?.hireDate ?? new Date().toISOString().slice(0, 10)
   );
   const [status, setStatus] = useState<EmployeeStatus>(employee?.status ?? 'active');
+  const [fixedWorkdays, setFixedWorkdays] = useState<number[]>(employee?.fixedWorkdays ?? []);
   const [error, setError] = useState('');
   const [confirmResetPw, setConfirmResetPw] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -65,13 +67,14 @@ export function EmployeeFormModal({ open, onClose, onSaved, employee }: Employee
           position: position.trim(),
           hireDate,
           payday: payday.trim() || undefined,
+          fixedWorkdays,
         });
         await employeeService.changeRole(employee.id, role);
         await employeeService.changeWage(employee.id, wageType, wageAmount);
         if (employee.status !== 'resigned') await employeeService.setStatus(employee.id, status);
         showToast('직원 정보가 수정되었습니다.');
       } else {
-        await employeeService.create({
+        const created = await employeeService.create({
           name: name.trim(),
           phone: phone.trim(),
           position: position.trim(),
@@ -82,6 +85,7 @@ export function EmployeeFormModal({ open, onClose, onSaved, employee }: Employee
           hireDate,
           payday: payday.trim() || undefined,
         });
+        if (fixedWorkdays.length) await employeeService.update(created.id, { fixedWorkdays });
         showToast('직원이 등록되었습니다.');
       }
       onSaved();
@@ -165,6 +169,11 @@ export function EmployeeFormModal({ open, onClose, onSaved, employee }: Employee
           onChange={(e) => setPayday(e.target.value)}
           placeholder="예: 매월 10일, 매월 말일"
         />
+        <div className="mb-4">
+          <p className="mb-2 text-sm font-medium text-ink-soft">고정 근무일 (복수 선택)</p>
+          <WeekdaySelector selected={fixedWorkdays} fixed={fixedWorkdays} onChange={setFixedWorkdays} />
+          <p className="mt-2 text-[11px] text-ink-faint">변경 후 새로 작성하는 출근 신청의 기본값에만 적용되며, 과거 신청은 바뀌지 않습니다.</p>
+        </div>
         {isEdit && employee?.status !== 'resigned' && (
           <Select label="재직 상태" value={status} onChange={(event) => setStatus(event.target.value as EmployeeStatus)}>
             <option value="active">재직</option>

@@ -7,7 +7,7 @@ import { EmployeeListPage } from '@/features/employee/EmployeeListPage';
 import { PayrollListPage } from '@/features/payroll/PayrollListPage';
 import { PayrollDetailPage } from '@/features/payroll/PayrollDetailPage';
 import { SchedulePage } from '@/features/schedule/SchedulePage';
-import { LeavePage } from '@/features/leave/LeavePage';
+import { AttendancePage } from '@/features/attendance/AttendancePage';
 import { WorkTimePage } from '@/features/worktime/WorkTimePage';
 import { OrderPage } from '@/features/order/OrderPage';
 import { TomorrowPrepPage } from '@/features/tomorrowPrep/TomorrowPrepPage';
@@ -107,7 +107,7 @@ export function AppRouter() {
           path="/leave"
           element={
             <RequireAuth feature="leave">
-              <LeavePage />
+              <AttendancePage />
             </RequireAuth>
           }
         />

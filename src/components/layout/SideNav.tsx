@@ -14,7 +14,7 @@ interface NavItem {
 const ALL_ITEMS: NavItem[] = [
   { to: '/dashboard', label: '대시보드', icon: LayoutDashboard, feature: 'dashboard' },
   { to: '/schedule', label: '스케줄', icon: CalendarDays, feature: 'schedule' },
-  { to: '/leave', label: '휴무신청', icon: Coffee, feature: 'leave' },
+  { to: '/leave', label: '출근신청', icon: Coffee, feature: 'leave' },
   { to: '/order', label: '발주관리', icon: Package, feature: 'order' },
   { to: '/employee-discount', label: '직원할인', icon: BadgePercent, feature: 'employeeDiscount' },
   { to: '/profit-loss', label: '월 손익계산서', icon: ChartNoAxesCombined, feature: 'profitLoss' },
@@ -28,6 +28,7 @@ const ALL_ITEMS: NavItem[] = [
 
 export function SideNav() {
   const { session, effectiveRole, isStaffPreview, enterStaffPreview, logout } = useAuth();
+  const isRealAdmin = session?.role === 'admin';
   const items = ALL_ITEMS.filter(
     (item) =>
       (canAccess(effectiveRole, item.feature) || (item.feature === 'order' && canManageOrders(session?.name))) &&
@@ -35,7 +36,6 @@ export function SideNav() {
       (item.feature !== 'notices' || canManageNotices(session?.name)) &&
       (item.feature !== 'profitLoss' || canViewProfitLoss(session?.name)),
   );
-  const isRealAdmin = session?.role === 'admin';
   const operationItems = items.filter((item) =>
     ['/dashboard', '/schedule', '/leave', '/order', '/employee-discount', '/profit-loss', '/tomorrow-prep', '/notices', '/prepayments'].includes(item.to)
   );
@@ -55,7 +55,7 @@ export function SideNav() {
         }
       >
         <Icon size={18} strokeWidth={2} className="transition-transform duration-200 group-hover:scale-105" />
-        {item.label}
+        {item.to === '/leave' && effectiveRole === 'admin' ? '출근관리' : item.label}
       </NavLink>
     );
   });

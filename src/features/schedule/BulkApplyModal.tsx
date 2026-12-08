@@ -4,7 +4,7 @@ import { Button } from '@/components/common/Button';
 import { scheduleService } from '@/services/scheduleService';
 import { useToast } from '@/components/common/Toast';
 import { formatMonthDay, getWeekdayLabel } from '@/utils/date';
-import type { Employee } from '@/data/types';
+import type { AttendanceApplication, Employee } from '@/data/types';
 import { LoaderCircle, Search, UsersRound, X } from 'lucide-react';
 import { ScheduleTimeSelector } from '@/features/schedule/ScheduleTimeSelector';
 import { OneTimeSubstituteSection } from '@/features/schedule/OneTimeSubstituteSection';
@@ -16,6 +16,7 @@ interface BulkApplyModalProps {
   employees: Employee[];
   weekDates: string[];
   adminId: string;
+  attendanceApplications?: AttendanceApplication[];
 }
 
 export function BulkApplyModal({
@@ -25,6 +26,7 @@ export function BulkApplyModal({
   employees,
   weekDates,
   adminId,
+  attendanceApplications = [],
 }: BulkApplyModalProps) {
   const { showToast } = useToast();
   const [selectedEmployees, setSelectedEmployees] = useState<string[]>([]);
@@ -50,6 +52,16 @@ export function BulkApplyModal({
     if (selectedEmployees.length === 0 || selectedDates.length === 0) {
       setError('직원과 날짜를 1개 이상 선택해주세요.');
       return;
+    }
+    if (!asOff) {
+      const exceptions = selectedEmployees.flatMap((employeeId) => {
+        const application = attendanceApplications.find((item) => item.employeeId === employeeId);
+        return selectedDates.filter((date) => {
+          const weekday = weekDates.indexOf(date) + 1;
+          return !application || !application.selectedWeekdays.includes(weekday);
+        });
+      }).length;
+      if (exceptions > 0 && !window.confirm(`출근 미신청 또는 출근 불가 날짜가 ${exceptions}건 포함되어 있습니다.\n관리자 예외로 일괄 배정할까요?`)) return;
     }
     setSaving(true);
     try {

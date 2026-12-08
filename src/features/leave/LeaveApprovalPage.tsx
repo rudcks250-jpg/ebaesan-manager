@@ -25,7 +25,7 @@ interface LeaveRequestGroup {
   requests: LeaveRequest[];
 }
 
-export function LeaveApprovalPage() {
+export function LeaveApprovalPage({ monthlyOnly = false }: { monthlyOnly?: boolean }) {
   const { session } = useAuth();
   const { showToast } = useToast();
   const [refreshKey, setRefreshKey] = useState(0);
@@ -39,8 +39,8 @@ export function LeaveApprovalPage() {
 
   useEffect(() => {
     employeeService.list().then(setEmployees);
-    leaveService.listAll().then(setRequests);
-  }, [refreshKey]);
+    leaveService.listAll().then((items) => setRequests(monthlyOnly ? items.filter((item) => item.leaveType === 'monthly') : items));
+  }, [monthlyOnly, refreshKey]);
 
   const filtered = filter === 'all' ? requests : requests.filter((r) => r.status === filter);
   const groupedRequests = useMemo<LeaveRequestGroup[]>(() => {

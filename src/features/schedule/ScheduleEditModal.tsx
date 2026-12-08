@@ -19,6 +19,8 @@ interface ScheduleEditModalProps {
   date: string;
   existingShift?: ShiftEntry;
   adminId: string;
+  attendanceSubmitted?: boolean;
+  attendanceApplied?: boolean;
 }
 
 export function ScheduleEditModal({
@@ -29,6 +31,8 @@ export function ScheduleEditModal({
   date,
   existingShift,
   adminId,
+  attendanceSubmitted,
+  attendanceApplied,
 }: ScheduleEditModalProps) {
   const { showToast } = useToast();
   const initialStartTime = SCHEDULE_START_TIMES.includes(existingShift?.startTime as typeof SCHEDULE_START_TIMES[number])
@@ -46,6 +50,12 @@ export function ScheduleEditModal({
     if (!startTime || !endTime) {
       setError('출근/퇴근 시간을 입력해주세요.');
       return;
+    }
+    if (!employee.isSubstitute && !attendanceApplied) {
+      const warning = attendanceSubmitted
+        ? '이 직원은 해당 날짜에 출근 불가로 신청했습니다.'
+        : '이 직원은 해당 주차 출근 신청을 제출하지 않았습니다.';
+      if (!window.confirm(`${warning}\n관리자 예외로 근무를 배정할까요?`)) return;
     }
     if (employee.isSubstitute) {
       await scheduleService.setSubstituteShift(date, employee.id, { startTime, endTime, status: 'working' }, adminId);
@@ -99,6 +109,11 @@ export function ScheduleEditModal({
       {existingShift?.source === 'leaveApproved' && (
         <p className="text-xs text-status-leave bg-status-leave-bg rounded-control px-3 py-2 mb-4">
           승인된 휴무 신청으로 반영된 날짜입니다. 근무로 변경하면 신청 기록과 별개로 스케줄만 바뀝니다.
+        </p>
+      )}
+      {!employee.isSubstitute && !attendanceApplied && (
+        <p className="mb-4 rounded-control bg-status-rejected-bg px-3 py-2 text-xs text-status-rejected">
+          {attendanceSubmitted ? '해당 날짜 출근 불가 신청' : '해당 주차 출근 미신청'} · 근무 저장 시 한 번 더 확인합니다.
         </p>
       )}
       <ScheduleTimeSelector

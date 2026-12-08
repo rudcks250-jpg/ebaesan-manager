@@ -38,12 +38,12 @@ function formatWeekRange(dates: string[]): string {
   return `${startYear}년 ${startMonth}월 ${start.getDate()}일 ~ ${endPrefix}${end.getDate()}일`;
 }
 
-export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
+export function LeaveRequestPage({ employeeId, monthlyOnly = false }: { employeeId: string; monthlyOnly?: boolean }) {
   const { showToast } = useToast();
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
   const [reason, setReason] = useState('');
-  const [leaveType, setLeaveType] = useState<LeaveType>('regular');
+  const [leaveType, setLeaveType] = useState<LeaveType>(monthlyOnly ? 'monthly' : 'regular');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [employee, setEmployee] = useState<Employee>();
@@ -57,9 +57,9 @@ export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
   const [myRequests, setMyRequests] = useState<Awaited<ReturnType<typeof leaveService.listByEmployee>>>([]);
 
   useEffect(() => {
-    leaveService.listByEmployee(employeeId).then(setMyRequests);
+    leaveService.listByEmployee(employeeId).then((items) => setMyRequests(monthlyOnly ? items.filter((item) => item.leaveType === 'monthly') : items));
     employeeService.get(employeeId).then(setEmployee);
-  }, [employeeId, refreshKey]);
+  }, [employeeId, monthlyOnly, refreshKey]);
 
   const monthlyEligible = isMonthlyLeaveEligible(employee);
   const selectedMonth = leaveMonth(selectedDates[0] || nextWeekDates[0]);
@@ -122,10 +122,10 @@ export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
     <div className="grid lg:grid-cols-[1fr_.9fr] gap-5 items-start">
       <Card className="lg:sticky lg:top-6">
         <div className="icon-well bg-brand-red-light text-brand-red mb-3"><CalendarPlus size={19} /></div>
-        <p className="text-xl font-bold tracking-tight text-ink mb-1">다음 주 휴무 신청</p>
+        <p className="text-xl font-bold tracking-tight text-ink mb-1">{monthlyOnly ? '다음 주 월차 신청' : '다음 주 휴무 신청'}</p>
         <p className="text-xs text-ink-soft mb-1">이번 주는 신청할 수 없으며, 다음 주 날짜만 신청 가능합니다.</p>
         <p className="mb-4 text-sm font-bold tabular-nums text-ink">{formatWeekRange(nextWeekDates)}</p>
-        {monthlyEligible && (
+        {monthlyEligible && !monthlyOnly && (
           <fieldset className="mb-4">
             <legend className="mb-2 text-xs font-semibold text-ink-soft">신청 종류</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -211,17 +211,17 @@ export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
           </div>
         )}
         <Textarea
-          label="휴무 사유"
+          label={monthlyOnly ? '월차 사유' : '휴무 사유'}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="휴무 사유를 입력해주세요"
+          placeholder={monthlyOnly ? '월차 사유를 입력해주세요' : '휴무 사유를 입력해주세요'}
           rows={2}
           className="min-h-[72px]"
         />
         <p className={`mb-4 text-sm font-semibold leading-relaxed ${selectedDates.length ? 'text-ink' : 'text-ink-faint'}`}>
           {selectedDates.length
             ? `선택: ${selectedDates.map((date) => `${compactMonthDay(date)}(${getWeekdayLabel(date)})`).join(', ')}`
-            : '휴무 날짜를 선택해주세요.'}
+            : monthlyOnly ? '월차 날짜를 선택해주세요.' : '휴무 날짜를 선택해주세요.'}
         </p>
         {error && <p className="text-xs text-status-rejected -mt-2 mb-3">{error}</p>}
         <Button
@@ -229,7 +229,7 @@ export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
           onClick={handleSubmit}
           disabled={submitting || selectedDates.length === 0 || (leaveType === 'monthly' && !!selectedMonthlyRequest)}
         >
-          {submitting ? '저장 중...' : selectedDates.length > 1 ? `${selectedDates.length}일 휴무 신청` : '휴무 신청'}
+          {submitting ? '저장 중...' : monthlyOnly ? '월차 신청' : selectedDates.length > 1 ? `${selectedDates.length}일 휴무 신청` : '휴무 신청'}
         </Button>
       </Card>
 
@@ -277,7 +277,7 @@ export function LeaveRequestPage({ employeeId }: { employeeId: string }) {
         )}
         <div className="flex items-center gap-2 mb-3 px-1"><History size={17} className="text-brand-red" /><p className="font-bold text-ink">신청 내역</p></div>
         {myRequests.length === 0 ? (
-          <EmptyState icon="🗓" title="신청한 휴무가 없습니다" />
+          <EmptyState icon="🗓" title={monthlyOnly ? '신청한 월차가 없습니다' : '신청한 휴무가 없습니다'} />
         ) : (
           <div className="space-y-2">
             {myRequests.map((r) => (

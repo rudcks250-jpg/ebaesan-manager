@@ -18,6 +18,17 @@ export function todayStr(): string {
   return formatDate(new Date());
 }
 
+export function todayKstStr(): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${value.year}-${value.month}-${value.day}`;
+}
+
 // 해당 날짜가 속한 주의 월요일을 반환
 export function getMondayOfWeek(date: Date): Date {
   const d = new Date(date);

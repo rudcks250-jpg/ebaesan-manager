@@ -21,6 +21,7 @@ export function rowToEmployee(row: any): Employee {
     resignMemo: row.resign_memo ?? undefined,
     isFirstLogin: row.is_first_login,
     monthlyLeaveEligible: row.monthly_leave_eligible ?? false,
+    fixedWorkdays: Array.isArray(row.fixed_workdays) ? row.fixed_workdays.map(Number) : [],
     lastLoginAt: row.last_login_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -43,6 +44,7 @@ export function employeeToRow(patch: Partial<Employee>): Record<string, unknown>
   if (patch.resignMemo !== undefined) row.resign_memo = patch.resignMemo;
   if (patch.isFirstLogin !== undefined) row.is_first_login = patch.isFirstLogin;
   if (patch.monthlyLeaveEligible !== undefined) row.monthly_leave_eligible = patch.monthlyLeaveEligible;
+  if (patch.fixedWorkdays !== undefined) row.fixed_workdays = patch.fixedWorkdays;
   if (patch.lastLoginAt !== undefined) row.last_login_at = patch.lastLoginAt;
   return row;
 }
