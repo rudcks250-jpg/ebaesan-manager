@@ -8,7 +8,7 @@ import { attendanceApplicationService } from '@/services/attendanceApplicationSe
 import { employeeService } from '@/services/employeeService';
 import { addWeeks, formatDate, formatDateTimeKo, formatFullKoreanDate, getMondayOfWeek, getWeekDates, parseDate, todayKstStr, WEEKDAY_LABELS_KO } from '@/utils/date';
 import type { AttendanceApplication, AttendanceApplicationWeek, Employee } from '@/data/types';
-import { ChevronLeft, ChevronRight, LockKeyhole, RotateCcw, Users } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, LockKeyhole, RotateCcw, Users } from 'lucide-react';
 
 type Filter = 'all' | 'submitted' | 'missing';
 
@@ -46,6 +46,7 @@ export function AttendanceManagementPage() {
 
   const byEmployee = useMemo(() => new Map(applications.map((item) => [item.employeeId, item])), [applications]);
   const submitted = employees.filter((employee) => byEmployee.has(employee.id)).length;
+  const fixedWorkdaysMissing = employees.filter((employee) => !employee.fixedWorkdaysConfirmedAt && !employee.fixedWorkdays?.length);
   const filtered = employees.filter((employee) => filter === 'all' || (filter === 'submitted' ? byEmployee.has(employee.id) : !byEmployee.has(employee.id)));
   const dailyCounts = Object.fromEntries(Array.from({ length: 7 }, (_, index) => {
     const weekday = index + 1;
@@ -99,6 +100,23 @@ export function AttendanceManagementPage() {
         ].map(([label, value, tone]) => <Card key={String(label)}><p className="text-xs font-bold text-ink-faint">{label}</p><p className={`mt-2 text-2xl font-black ${tone}`}>{value}</p></Card>)}
       </div>
 
+      <Card className={fixedWorkdaysMissing.length ? 'border-status-rejected/30 bg-status-rejected-bg' : ''}>
+        <div className="flex items-start gap-3">
+          <AlertTriangle size={20} className={fixedWorkdaysMissing.length ? 'mt-0.5 shrink-0 text-status-rejected' : 'mt-0.5 shrink-0 text-status-working'} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-bold text-ink">고정 출근일 미설정</h3>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${fixedWorkdaysMissing.length ? 'bg-white text-status-rejected' : 'bg-status-working-bg text-status-working'}`}>{fixedWorkdaysMissing.length}명</span>
+            </div>
+            {fixedWorkdaysMissing.length ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {fixedWorkdaysMissing.map((employee) => <span key={employee.id} className="rounded-full border border-status-rejected/20 bg-white px-3 py-1.5 text-xs font-bold text-ink">{employee.name}</span>)}
+              </div>
+            ) : <p className="mt-2 text-xs text-ink-soft">모든 직원이 고정 출근일을 설정했습니다.</p>}
+          </div>
+        </div>
+      </Card>
+
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex gap-2">{(['all','submitted','missing'] as Filter[]).map((value) => <button key={value} onClick={() => setFilter(value)} className={`rounded-full px-3 py-2 text-xs font-bold ${filter === value ? 'bg-brand-red text-white' : 'bg-brand-beige-light text-ink-soft'}`}>{value === 'all' ? '전체' : value === 'submitted' ? '신청 완료' : '미신청'}</button>)}</div>
@@ -113,7 +131,8 @@ export function AttendanceManagementPage() {
             <tbody>{filtered.map((employee) => {
               const application = byEmployee.get(employee.id);
               const selected = application?.selectedWeekdays ?? [];
-              return <tr key={employee.id} className="border-t border-border"><td className="p-3"><b>{employee.name}</b><p className="text-[10px] text-ink-faint">{application ? '신청 완료' : '미신청'}</p></td>{Array.from({ length: 7 }, (_, index) => index + 1).map((weekday) => {
+              const fixedMissing = !employee.fixedWorkdaysConfirmedAt && !employee.fixedWorkdays?.length;
+              return <tr key={employee.id} className="border-t border-border"><td className="p-3"><b>{employee.name}</b><p className="text-[10px] text-ink-faint">{application ? '신청 완료' : '미신청'}</p>{fixedMissing && <span className="mt-1 inline-flex rounded-full bg-status-rejected-bg px-2 py-0.5 text-[9px] font-bold text-status-rejected">고정 미설정</span>}</td>{Array.from({ length: 7 }, (_, index) => index + 1).map((weekday) => {
                 const available = selected.includes(weekday); const fixed = employee.fixedWorkdays?.includes(weekday) ?? false;
                 return <td key={weekday} className="p-2 text-center"><button disabled={savingId === employee.id} onClick={() => void saveEmployee(employee, available ? selected.filter((day) => day !== weekday) : [...selected, weekday].sort(), application?.note)} className={`mx-auto min-h-10 w-12 rounded-xl border text-[10px] font-bold ${available ? 'border-status-working bg-status-working-bg text-status-working' : application ? 'border-border bg-white text-ink-faint' : 'border-dashed border-border bg-brand-beige-light text-ink-faint'}`}>{available ? '가능' : application ? '불가' : '미신청'}{fixed && <span className="block text-[8px] text-brand-red">고정</span>}</button></td>;
               })}<td className="p-3 text-center font-bold">{application ? `${selected.length}일` : '-'}</td><td className="p-3 text-xs"><p>{application?.note || '-'}</p><p className="mt-1 text-ink-faint">{application ? formatDateTimeKo(application.submittedAt) : ''}</p></td></tr>;
