@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, CalendarDays, Coffee, Package, Users, Wallet, Clock, LogOut, UserCircle2, Flame, ClipboardList, Megaphone, CreditCard, ChartNoAxesCombined, BadgePercent } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { canAccess, canAccessTomorrowPrep, canManageNotices, canViewProfitLoss, type FeatureKey } from '@/utils/permission';
+import { canAccess, canAccessTomorrowPrep, canManageNotices, canManageOrders, canViewProfitLoss, type FeatureKey } from '@/utils/permission';
 
 interface NavItem {
   to: string;
@@ -30,7 +30,7 @@ export function SideNav() {
   const { session, effectiveRole, isStaffPreview, enterStaffPreview, logout } = useAuth();
   const items = ALL_ITEMS.filter(
     (item) =>
-      canAccess(effectiveRole, item.feature) &&
+      (canAccess(effectiveRole, item.feature) || (item.feature === 'order' && canManageOrders(session?.name))) &&
       (item.feature !== 'tomorrowPrep' || canAccessTomorrowPrep(session?.name)) &&
       (item.feature !== 'notices' || canManageNotices(session?.name)) &&
       (item.feature !== 'profitLoss' || canViewProfitLoss(session?.name)),

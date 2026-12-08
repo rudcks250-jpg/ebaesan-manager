@@ -61,6 +61,12 @@ export function canManagePrepayments(name: string | undefined): boolean {
   return !!name && PREPAYMENT_MANAGERS.has(name.trim());
 }
 
+const ORDER_MANAGERS = new Set(['김하은']);
+
+export function canManageOrders(name: string | undefined): boolean {
+  return !!name && ORDER_MANAGERS.has(name.trim());
+}
+
 export function canViewProfitLoss(name: string | undefined): boolean {
   return name?.trim() === '박경찬';
 }

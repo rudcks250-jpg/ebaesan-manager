@@ -18,7 +18,7 @@ import {
   BadgePercent,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { canAccess, canAccessTomorrowPrep, canManageNotices, canViewProfitLoss, type FeatureKey } from '@/utils/permission';
+import { canAccess, canAccessTomorrowPrep, canManageNotices, canManageOrders, canViewProfitLoss, type FeatureKey } from '@/utils/permission';
 
 interface NavItem {
   to: string;
@@ -85,6 +85,7 @@ export function BottomNav() {
   const isRealAdmin = session?.role === 'admin';
   const hasTomorrowPrepAccess = canAccessTomorrowPrep(session?.name);
   const hasNoticeManagementAccess = canManageNotices(session?.name);
+  const hasOrderManagementAccess = effectiveRole === 'manager' || canManageOrders(session?.name);
   const hasProfitLossAccess = canViewProfitLoss(session?.name);
 
   // 직원 계열 화면: 자주 쓰는 5개만 고정하고 나머지는 더보기에서 제공합니다.
@@ -94,7 +95,7 @@ export function BottomNav() {
         {moreOpen && <div className="sm:hidden fixed inset-0 z-40" onClick={() => setMoreOpen(false)}><div className="absolute inset-0 bg-ink/30 backdrop-blur-[2px]"/><div className="absolute bottom-[68px] inset-x-0 rounded-t-card border-t border-border bg-surface p-5 pb-7 shadow-premium-lg animate-sheet-in" onClick={(event) => event.stopPropagation()}><p className="px-2 pb-3 text-xs font-semibold text-ink-faint">더보기</p><div className="grid grid-cols-3 gap-2">
           <button onClick={()=>{setMoreOpen(false);navigate('/employee-discount');}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><BadgePercent size={21}/><span className="text-xs font-semibold">직원할인</span></button>
           <button onClick={()=>{setMoreOpen(false);navigate(PREPAYMENTS_TAB.to);}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><CreditCard size={21}/><span className="text-xs font-semibold">선결제</span></button>
-          {effectiveRole==='manager'&&<button onClick={()=>{setMoreOpen(false);navigate('/order');}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><Package size={21}/><span className="text-xs font-semibold">발주관리</span></button>}
+          {hasOrderManagementAccess&&<button onClick={()=>{setMoreOpen(false);navigate('/order');}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><Package size={21}/><span className="text-xs font-semibold">발주관리</span></button>}
           {hasTomorrowPrepAccess&&<button onClick={()=>{setMoreOpen(false);navigate(TOMORROW_PREP_TAB.to);}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><ClipboardList size={21}/><span className="text-xs font-semibold">내일 준비</span></button>}
           {hasNoticeManagementAccess&&<button onClick={()=>{setMoreOpen(false);navigate(NOTICES_TAB.to);}} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 press-scale hover:bg-brand-beige-light"><Megaphone size={21}/><span className="text-xs font-semibold">공지사항</span></button>}
           <button onClick={()=>void logout()} className="flex flex-col items-center gap-1.5 rounded-2xl py-4 text-status-rejected press-scale hover:bg-brand-beige-light"><LogOut size={21}/><span className="text-xs font-semibold">로그아웃</span></button>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { canAccess, type FeatureKey } from '@/utils/permission';
+import { canAccess, canManageOrders, type FeatureKey } from '@/utils/permission';
 
 export function RequireAuth({
   feature,
@@ -14,7 +14,9 @@ export function RequireAuth({
 
   if (sessionLoading) return null;
   if (!session) return <Navigate to="/login" replace />;
-  if (!canAccess(session.role, feature)) return <Navigate to="/dashboard" replace />;
+  const hasFeatureAccess = canAccess(session.role, feature)
+    || (feature === 'order' && canManageOrders(session.name));
+  if (!hasFeatureAccess) return <Navigate to="/dashboard" replace />;
 
   return <>{children}</>;
 }
