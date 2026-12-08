@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'ebaesan-shell-v8';
+const CACHE_VERSION = 'ebaesan-shell-v9';
 const APP_SHELL = '/';
 
 self.addEventListener('install', (event) => {

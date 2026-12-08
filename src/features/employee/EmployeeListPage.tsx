@@ -17,6 +17,7 @@ import { StatCard } from '@/components/common/StatCard';
 import { Modal } from '@/components/common/Modal';
 import { compareEmployeesByPayday, getEmployeePaydayInfo } from '@/features/employee/employeePayday';
 import type { BulkAccountCreationResult } from '@/services/employeeService';
+import { supabase } from '@/lib/supabaseClient';
 
 interface LocationState {
   loginFilter?: LoginStatusFilter;
@@ -65,6 +66,21 @@ export function EmployeeListPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const refresh = () => setRefreshKey((key) => key + 1);
+    const channel = supabase
+      .channel('employee-list-fixed-workdays')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'employees' }, refresh)
+      .subscribe();
+    const interval = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+      void supabase.removeChannel(channel);
+    };
+  }, []);
+
+  useEffect(() => {
     employeeService.listPositions().then(setPositions).catch(() => {
       showToast('직책 목록을 불러오지 못했습니다.', 'error');
     });
@@ -72,7 +88,6 @@ export function EmployeeListPage() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     employeeService
       .list({
         keyword,

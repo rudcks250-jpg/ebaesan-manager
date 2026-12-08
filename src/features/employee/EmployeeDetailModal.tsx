@@ -95,6 +95,17 @@ export function EmployeeDetailModal({ employee, onClose, onChanged, onEdit, onRe
           )}
         </div>
 
+        {employee.role !== 'admin' && (
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm text-ink-soft">고정 출근일 상태</span>
+            {employee.fixedWorkdaysConfirmedAt || employee.fixedWorkdays?.length ? (
+              <Badge tone="approved">✅ 고정 출근일 완료</Badge>
+            ) : (
+              <Badge tone="pending">⚠ 고정 출근일 미완료</Badge>
+            )}
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-6">
           <span className="text-sm text-ink-soft">마지막 로그인</span>
           <span className="text-sm font-semibold text-ink text-right">

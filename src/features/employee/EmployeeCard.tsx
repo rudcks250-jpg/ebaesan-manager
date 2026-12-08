@@ -44,6 +44,7 @@ export function EmployeeCard({
   const hasWage = typeof wageValue === 'number' && Number.isFinite(wageValue);
   const phoneNumber = formatPhoneNumber(employee.phone);
   const paydayInfo = getEmployeePaydayInfo(employee.payday);
+  const fixedWorkdaysCompleted = Boolean(employee.fixedWorkdaysConfirmedAt || employee.fixedWorkdays?.length);
   const accent = getEmployeeAccent(employee.name);
   const paydayTone = {
     today: 'bg-status-working-bg text-status-working',
@@ -69,6 +70,11 @@ export function EmployeeCard({
         ) : (
           <Badge tone="approved">로그인 완료</Badge>
         )}
+        {employee.role !== 'admin' && (fixedWorkdaysCompleted ? (
+          <Badge tone="approved">고정 출근일 완료</Badge>
+        ) : (
+          <Badge tone="pending">고정 출근일 미완료</Badge>
+        ))}
       </div>
 
       {/* 고용 형태 */}
