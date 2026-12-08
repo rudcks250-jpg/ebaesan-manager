@@ -39,6 +39,7 @@ const FIXED_EMPLOYEE_ORDER = [
   '후에',
   '유준영',
   '프엉 안',
+  '란',
 ] as const;
 
 const EMPLOYEE_ORDER_INDEX = new Map<string, number>(
