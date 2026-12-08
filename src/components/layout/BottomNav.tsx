@@ -41,7 +41,7 @@ const ADMIN_PRIMARY: NavItem[] = [
 const EMPLOYEE_TABS: NavItem[] = [
   { to: '/dashboard', label: '대시보드', icon: LayoutDashboard, feature: 'dashboard' },
   { to: '/schedule', label: '스케줄', icon: CalendarDays, feature: 'schedule' },
-  { to: '/leave', label: '출근신청', icon: Coffee, feature: 'leave' },
+  { to: '/leave', label: '출근 신청', icon: Coffee, feature: 'leave' },
   { to: '/worktime', label: '근로시간', icon: Clock, feature: 'worktime' },
 ];
 

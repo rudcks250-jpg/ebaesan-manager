@@ -8,7 +8,7 @@ export function AttendancePage() {
   const { effectiveRole, effectiveEmployeeId } = useAuth();
   const isAdmin = effectiveRole === 'admin';
   return (
-    <Layout title={isAdmin ? '출근관리' : '출근신청'} wide={isAdmin}>
+    <Layout title={isAdmin ? '출근관리' : '출근 신청'} wide={isAdmin}>
       {isAdmin ? <AttendanceManagementPage /> : (
         <div className="space-y-5">
           <AttendanceRequestPage employeeId={effectiveEmployeeId!} />

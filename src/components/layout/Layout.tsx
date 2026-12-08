@@ -13,7 +13,7 @@ const PAGE_META = {
   '스케줄': { description: '한 주의 인력을 균형 있게 계획하고 빠르게 조정하세요.', icon: CalendarDays },
   '휴무신청': { description: '휴무 요청과 승인 흐름을 명확하게 관리하세요.', icon: Coffee },
   '휴무관리': { description: '휴무 요청과 승인 흐름을 명확하게 관리하세요.', icon: Coffee },
-  '출근신청': { description: '차주 출근 가능일을 선택하고 직접 제출하세요.', icon: CalendarDays },
+  '출근 신청': { description: '차주 출근 가능일을 선택하고 직접 제출하세요.', icon: CalendarDays },
   '출근관리': { description: '직원별 출근 신청과 요일별 필요 인원을 한눈에 관리하세요.', icon: CalendarDays },
   '발주관리': { description: '오늘 필요한 주문을 놓치지 않고 마무리하세요.', icon: Package },
   '직원할인': { description: '이번 달 직원 식사 할인 혜택을 빠르게 요청하고 처리하세요.', icon: BadgePercent },
