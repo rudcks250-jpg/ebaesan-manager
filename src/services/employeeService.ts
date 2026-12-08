@@ -77,6 +77,13 @@ export const employeeService = {
     return employeeRepository.findById(id);
   },
 
+  async confirmOwnFixedWorkdays(fixedWorkdays: number[]): Promise<Employee> {
+    const uniqueDays = [...new Set(fixedWorkdays)].sort((a, b) => a - b);
+    if (uniqueDays.length === 0) throw new Error('고정 근무 요일을 한 개 이상 선택해주세요.');
+    if (uniqueDays.some((day) => day < 1 || day > 7)) throw new Error('요일 선택을 다시 확인해주세요.');
+    return employeeRepository.confirmOwnFixedWorkdays(uniqueDays);
+  },
+
   // 신규 직원 + 로그인 계정 생성은 service role 권한이 필요해 Edge Function에서 처리합니다.
   // (supabase/functions/create-employee 참고, 배포 필요)
   async create(input: CreateEmployeeInput): Promise<Employee> {

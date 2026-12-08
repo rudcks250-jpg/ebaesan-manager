@@ -166,6 +166,14 @@ export const employeeRepository = {
     return data ? rowToEmployee(data) : undefined;
   },
 
+  async confirmOwnFixedWorkdays(fixedWorkdays: number[]): Promise<Employee> {
+    const { data, error } = await supabase.rpc('confirm_own_fixed_workdays', {
+      p_fixed_workdays: fixedWorkdays,
+    });
+    if (error) throw error;
+    return rowToEmployee(data);
+  },
+
   async findLastWorkDates(employeeIds: string[]): Promise<Record<string, string>> {
     if (employeeIds.length === 0) return {};
     const [attendanceResult, scheduleResult] = await Promise.all([

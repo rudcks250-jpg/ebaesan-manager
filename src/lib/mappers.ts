@@ -22,6 +22,7 @@ export function rowToEmployee(row: any): Employee {
     isFirstLogin: row.is_first_login,
     monthlyLeaveEligible: row.monthly_leave_eligible ?? false,
     fixedWorkdays: Array.isArray(row.fixed_workdays) ? row.fixed_workdays.map(Number) : [],
+    fixedWorkdaysConfirmedAt: row.fixed_workdays_confirmed_at ?? undefined,
     lastLoginAt: row.last_login_at ?? undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
