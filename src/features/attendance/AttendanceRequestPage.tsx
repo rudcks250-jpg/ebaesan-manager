@@ -29,6 +29,7 @@ export function AttendanceRequestPage({ employeeId }: { employeeId: string }) {
   const [showFixedConfirm, setShowFixedConfirm] = useState(false);
   const [fixedConfirmChecked, setFixedConfirmChecked] = useState(false);
   const [savingFixed, setSavingFixed] = useState(false);
+  const [activeTab, setActiveTab] = useState<'application' | 'fixedOff'>('application');
 
   useEffect(() => {
     let cancelled = false;
@@ -87,6 +88,11 @@ export function AttendanceRequestPage({ employeeId }: { employeeId: string }) {
 
   return (
     <div className="space-y-4">
+      <div className="grid grid-cols-2 rounded-2xl bg-brand-beige-light p-1" role="tablist" aria-label="출근 신청 메뉴">
+        <button type="button" role="tab" aria-selected={activeTab === 'application'} onClick={() => setActiveTab('application')} className={`min-h-11 rounded-xl px-3 text-sm font-bold transition ${activeTab === 'application' ? 'bg-white text-ink shadow-sm' : 'text-ink-soft'}`}>차주 출근 신청</button>
+        <button type="button" role="tab" aria-selected={activeTab === 'fixedOff'} onClick={() => setActiveTab('fixedOff')} className={`min-h-11 rounded-xl px-3 text-sm font-bold transition ${activeTab === 'fixedOff' ? 'bg-white text-ink shadow-sm' : 'text-ink-soft'}`}>고정 휴무 정하기</button>
+      </div>
+      <div className={activeTab === 'application' ? 'space-y-4' : 'hidden'} role="tabpanel">
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -115,6 +121,8 @@ export function AttendanceRequestPage({ employeeId }: { employeeId: string }) {
         </Button>
       </Card>
       {application && <Card><p className="flex items-center gap-2 text-sm font-bold text-status-working"><CheckCircle2 size={18} />{application.submittedAt ? new Date(application.submittedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : ''} 제출 완료</p></Card>}
+      </div>
+      <div className={activeTab === 'fixedOff' ? '' : 'hidden'} role="tabpanel">
       <Card>
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 shrink-0 text-brand-red" size={22} />
@@ -137,6 +145,7 @@ export function AttendanceRequestPage({ employeeId }: { employeeId: string }) {
           </>
         )}
       </Card>
+      </div>
       {showFixedConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="fixed-workdays-title">
           <div className="w-full max-w-md rounded-card bg-white p-5 shadow-premium">
