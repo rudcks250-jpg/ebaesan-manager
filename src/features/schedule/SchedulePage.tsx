@@ -120,11 +120,20 @@ export function SchedulePage() {
     const loadWeek = async () => {
       if (isAdmin && session && fixedScheduleSuppressedWeek !== weekStart) {
         const activeEmployees = await employeeService.listActive();
-        await scheduleService.ensureFixedWeeklySchedules(
+        const currentWeekStart = getMondayOfWeekStr(formatDate(new Date()));
+        const fixedScheduleWeeks = new Set([
           weekStart,
-          activeEmployees,
-          session.employeeId
-        );
+          currentWeekStart,
+          getMondayOfWeekStr(formatDate(addWeeks(parseDate(currentWeekStart), 1))),
+          getMondayOfWeekStr(formatDate(addWeeks(parseDate(currentWeekStart), 2))),
+        ]);
+        for (const targetWeekStart of fixedScheduleWeeks) {
+          await scheduleService.ensureFixedWeeklySchedules(
+            targetWeekStart,
+            activeEmployees,
+            session.employeeId
+          );
+        }
       }
       const board = await scheduleService.getWeekBoard(weekStart);
       if (!cancelled) {
